@@ -60,10 +60,10 @@ GitHub Pages only hosts static files, so the Node server can't run there. The pa
 server. If not, it reads `jobs.json` directly and keeps saved job ids in the browser's `localStorage`,
 and a note on the page says so. Both ways keep one copy per job and give the same error for an unknown id.
 
-To publish: push to a GitHub repository, then go to **Settings → Pages → Source** and choose **GitHub Actions**.
-`.github/workflows/pages.yml` runs the tests, copies `public/` and `jobs.json` into a site, and deploys it
-on every push to `main`. Pages is the live demo; the server with its JSON file is what the brief asks for,
-and it is what `npm start` runs.
+To publish: in the GitHub repository go to **Settings → Pages**, choose **Deploy from a branch**, branch
+`main`, folder `/ (root)`. There is no build step: GitHub serves the repo as it is, the root `index.html`
+sends visitors to `public/`, and the page reads `../jobs.json`. Pages is the live demo; the server with its
+JSON file is what the brief asks for, and it is what `npm start` runs.
 
 ### One decision: save only the job ids
 

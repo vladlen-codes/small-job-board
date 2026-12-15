@@ -17,12 +17,13 @@ export const serverBackend = {
 
 /**
  * For static hosting such as GitHub Pages, where there is no server: jobs come
- * from jobs.json and saved job ids are kept in this browser's localStorage.
+ * from ../jobs.json and saved job ids are kept in this browser's localStorage.
  * Behaves like the API: one copy per job, unknown ids are an error.
  */
 export function browserBackend(storage = globalThis.localStorage, key = "savedJobIds") {
   let jobsPromise;
-  const allJobs = () => (jobsPromise ??= request("jobs.json"));
+  // jobs.json sits next to public/ in the repo, and GitHub Pages serves the repo as it is.
+  const allJobs = () => (jobsPromise ??= request(new URL("../jobs.json", import.meta.url)));
   const readIds = () => {
     try {
       const ids = JSON.parse(storage.getItem(key) ?? "[]");
