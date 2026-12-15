@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job board</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #1b1f24;
+        --muted: #5f6b7a;
+        --border: #e2e6eb;
+        --accent: #2f6fde;
+        --accent-hover: #2459b8;
+        --accent-soft: #e8f0fd;
+        --danger: #c0392b;
+        --danger-soft: #fdecea;
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121418;
+          --card: #1b1e24;
+          --text: #e8eaed;
+          --muted: #9aa4b1;
+          --border: #2c313a;
+          --accent: #5b8ef0;
+          --accent-hover: #7aa4f4;
+          --accent-soft: #1f2a40;
+          --danger: #ef6b5b;
+          --danger-soft: #3a1f1c;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.4;
+        margin: 0;
+      }
+      main { margin: 0 auto; max-width: 680px; padding: 32px 16px 48px; }
+
+      h1 { font-size: 28px; margin: 0 0 4px; }
+      h2 { align-items: center; display: flex; font-size: 20px; gap: 8px; margin: 40px 0 12px; }
+      .subtitle { color: var(--muted); margin: 0 0 20px; }
+
+      input {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font: inherit;
+        padding: 12px 14px;
+        width: 100%;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+
+      ul { margin: 0; padding: 0; }
+      li {
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        list-style: none;
+        margin: 10px 0;
+        padding: 14px 16px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      li:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgb(0 0 0 / 0.06); }
+
+      .job-title { font-weight: 600; }
+      .job-meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+      .stipend {
+        background: var(--accent-soft);
+        border-radius: 999px;
+        color: var(--accent);
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 6px;
+        padding: 2px 10px;
+      }
+
+      button {
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        color: #fff;
+        cursor: pointer;
+        flex-shrink: 0;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        min-width: 84px;
+        padding: 8px 14px;
+        transition: background 0.15s, color 0.15s;
+      }
+      button:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+      button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+      button:disabled { background: transparent; color: var(--muted); border-color: var(--border); cursor: default; }
+      button.remove { background: transparent; border-color: var(--border); color: var(--danger); }
+      button.remove:hover { background: var(--danger-soft); border-color: var(--danger); }
+
+      .count {
+        background: var(--accent-soft);
+        border-radius: 999px;
+        color: var(--accent);
+        font-size: 13px;
+        padding: 1px 9px;
+      }
+      .empty {
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        color: var(--muted);
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+      }
+      #error {
+        background: var(--danger-soft);
+        border-radius: var(--radius);
+        color: var(--danger);
+        margin: 0 0 16px;
+        padding: 10px 14px;
+      }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 480px) {
+        li { align-items: flex-start; flex-direction: column; gap: 10px; }
+        button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Jobs</h1>
+      <p class="subtitle">Internships you can apply for. Save the ones you like.</p>
+      <p id="error" role="alert" hidden></p>
+      <input id="search" type="search" placeholder="Search by title, company or place" aria-label="Search jobs" />
+      <ul id="jobs"></ul>
+
+      <h2>Saved jobs <span id="saved-count" class="count">0</span></h2>
+      <p id="saved-empty" class="empty">You have not saved any jobs yet.</p>
+      <ul id="saved"></ul>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
