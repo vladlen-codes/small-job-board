@@ -8,6 +8,14 @@ import { createSavedStore } from "./lib/saved.js";
 const PORT = Number(process.env.PORT ?? 3000);
 const MAX_BODY_BYTES = 10_000;
 
+// URL path -> file in public/. A fixed list, so no other file can be read.
+const PAGE_FILES = {
+  "/": "index.html",
+  "/app.js": "app.js",
+  "/backends.js": "backends.js",
+  "/search.js": "search.js",
+};
+
 function sendJson(res, status, body) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(body));
@@ -85,8 +93,8 @@ export function createApp({ savedPath = process.env.SAVED_FILE } = {}) {
         return res.end();
       }
 
-      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/app.js")) {
-        const file = url.pathname === "/" ? "index.html" : "app.js";
+      const file = PAGE_FILES[url.pathname];
+      if (req.method === "GET" && file) {
         const type = file.endsWith(".html") ? "text/html" : "text/javascript";
         const body = await readFile(new URL(`./public/${file}`, import.meta.url));
         res.writeHead(200, { "content-type": `${type}; charset=utf-8` });

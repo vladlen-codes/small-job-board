@@ -1,10 +1,14 @@
+import { pickBackend } from "./backends.js";
+
 const list = document.getElementById("jobs");
 const search = document.getElementById("search");
 const savedList = document.getElementById("saved");
 const savedEmpty = document.getElementById("saved-empty");
 const savedCount = document.getElementById("saved-count");
 const errorBox = document.getElementById("error");
+const demoNote = document.getElementById("demo-note");
 
+let backend;
 let jobs = [];
 let savedIds = new Set();
 
@@ -41,16 +45,12 @@ function showError(message) {
   errorBox.hidden = !message;
 }
 
-// Calls the API; on failure shows the server's error message and returns null.
-async function api(path, options) {
+// Runs a backend call; on failure shows its error message and returns null.
+async function attempt(call) {
   try {
-    const res = await fetch(path, options);
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.error ?? `Request failed (${res.status})`);
-    }
+    const result = await call();
     showError("");
-    return res.status === 204 ? true : await res.json();
+    return result;
   } catch (err) {
     showError(err.message);
     return null;
@@ -75,7 +75,7 @@ function renderSaved(savedJobs) {
 }
 
 async function loadJobs(query = "") {
-  const result = await api(`/api/jobs?q=${encodeURIComponent(query)}`);
+  const result = await attempt(() => backend.listJobs(query));
   if (result) {
     jobs = result;
     renderJobs();
@@ -83,24 +83,20 @@ async function loadJobs(query = "") {
 }
 
 async function loadSaved() {
-  const result = await api("/api/saved");
+  const result = await attempt(() => backend.listSaved());
   if (result) renderSaved(result);
 }
 
 async function save(jobId) {
-  const ok = await api("/api/saved", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jobId }),
-  });
-  if (ok) await loadSaved();
+  if (await attempt(() => backend.save(jobId))) await loadSaved();
 }
 
 async function remove(jobId) {
-  const ok = await api(`/api/saved/${encodeURIComponent(jobId)}`, { method: "DELETE" });
-  if (ok) await loadSaved();
+  if (await attempt(() => backend.remove(jobId))) await loadSaved();
 }
 
+backend = await pickBackend();
+demoNote.hidden = backend.kind !== "browser";
 search.addEventListener("input", () => loadJobs(search.value));
 loadJobs();
 loadSaved();

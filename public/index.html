@@ -130,6 +130,14 @@
         margin: 0 0 16px;
         padding: 10px 14px;
       }
+      .note {
+        background: var(--accent-soft);
+        border-radius: var(--radius);
+        color: var(--accent);
+        font-size: 14px;
+        margin: 0 0 16px;
+        padding: 10px 14px;
+      }
       [hidden] { display: none !important; }
 
       @media (max-width: 480px) {
@@ -142,6 +150,7 @@
     <main>
       <h1>Jobs</h1>
       <p class="subtitle">Internships you can apply for. Save the ones you like.</p>
+      <p id="demo-note" class="note" hidden>Demo version: there is no server here, so saved jobs are kept in this browser.</p>
       <p id="error" role="alert" hidden></p>
       <input id="search" type="search" placeholder="Search by title, company or place" aria-label="Search jobs" />
       <ul id="jobs"></ul>
@@ -150,6 +159,6 @@
       <p id="saved-empty" class="empty">You have not saved any jobs yet.</p>
       <ul id="saved"></ul>
     </main>
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="./app.js"></script>
   </body>
 </html>

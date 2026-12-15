@@ -42,16 +42,28 @@ with tests, and add a short section to this README about what you built.
   An unknown job id gets a `404` with `{ "error": "No job with id \"...\"" }`. A body with no `jobId` or invalid JSON gets a `400`. Neither one crashes the server.
 - Saved jobs are kept in `data/saved.json`, so they stay saved after a page reload or a server restart. The folder is created on the first save, and it is in `.gitignore`. To use another file, set `SAVED_FILE`.
 
-Files: `lib/saved.js` (the store), the new routes in `server.js`, `public/` (the page), and `test/saved.test.js` and `test/api.test.js`.
+Files: `lib/saved.js` (the store), the new routes in `server.js`, `public/` (the page; `backends.js` is where it gets its data), and `test/saved.test.js`, `test/api.test.js` and `test/browser-backend.test.js`.
 
 ### Run it
 
 ```
 npm start      # then open http://localhost:3000
-npm test       # all tests: the starter's, plus 16 new ones
+npm test       # all tests: the starter's, plus 21 new ones
 ```
 
 The API tests start the real server on a free port with a temporary saved file, so they never touch `data/saved.json`.
+
+### On GitHub Pages
+
+GitHub Pages only hosts static files, so the Node server can't run there. The page works without it:
+`public/backends.js` first checks whether `api/saved` answers with JSON. If it does, the page uses the
+server. If not, it reads `jobs.json` directly and keeps saved job ids in the browser's `localStorage`,
+and a note on the page says so. Both ways keep one copy per job and give the same error for an unknown id.
+
+To publish: push to a GitHub repository, then go to **Settings → Pages → Source** and choose **GitHub Actions**.
+`.github/workflows/pages.yml` runs the tests, copies `public/` and `jobs.json` into a site, and deploys it
+on every push to `main`. Pages is the live demo; the server with its JSON file is what the brief asks for,
+and it is what `npm start` runs.
 
 ### One decision: save only the job ids
 
